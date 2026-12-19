@@ -341,7 +341,45 @@ kbd {
 }
 
 .dpad {
-  display: none;
+  width: 150px;
+  margin: 12px auto 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.dpad button {
+  width: 46px;
+  height: 42px;
+  border: 2px solid #809064;
+  color: var(--ink);
+  background: #2b4034;
+  box-shadow: 3px 3px 0 #0b1112;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.dpad button:hover {
+  background: #456447;
+}
+
+.dpad button[data-move="up"] {
+  grid-column: 2;
+}
+
+.dpad button[data-move="left"] {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.dpad button[data-move="down"] {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.dpad button[data-move="right"] {
+  grid-column: 3;
+  grid-row: 2;
 }
 
 .restart {
@@ -420,42 +458,6 @@ kbd {
     font-size: 0.57rem;
   }
 
-  .dpad {
-    width: 150px;
-    margin: 12px auto 0;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 5px;
-  }
-
-  .dpad button {
-    width: 46px;
-    height: 42px;
-    border: 2px solid #809064;
-    color: var(--ink);
-    background: #2b4034;
-    box-shadow: 3px 3px 0 #0b1112;
-    touch-action: manipulation;
-  }
-
-  .dpad button[data-move="up"] {
-    grid-column: 2;
-  }
-
-  .dpad button[data-move="left"] {
-    grid-column: 1;
-    grid-row: 2;
-  }
-
-  .dpad button[data-move="down"] {
-    grid-column: 2;
-    grid-row: 2;
-  }
-
-  .dpad button[data-move="right"] {
-    grid-column: 3;
-    grid-row: 2;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

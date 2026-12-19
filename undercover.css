@@ -225,7 +225,6 @@ h1 {
 }
 
 .setup-footer,
-.action-row,
 .result-footer {
   display: flex;
   align-items: center;
@@ -238,8 +237,7 @@ h1 {
   border-top: 1px solid var(--line);
 }
 
-.setup-footer p,
-.soft-note {
+.setup-footer p {
   margin: 0;
   color: var(--muted);
   font-size: 0.62rem;
@@ -408,10 +406,6 @@ h1 {
   margin-bottom: 4px;
 }
 
-.action-row {
-  margin-top: 16px;
-}
-
 .elimination-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -570,20 +564,14 @@ h1 {
   }
 
   .setup-footer,
-  .action-row,
   .result-footer {
     align-items: stretch;
     flex-direction: column;
   }
 
   .setup-footer .primary-button,
-  .action-row .primary-button,
   .result-footer .primary-button {
     width: 100%;
-  }
-
-  .action-row .soft-note {
-    text-align: center;
   }
 
   .result-footer {

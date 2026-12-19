@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#101b1a" />
     <title>Undercover — Tebak Kata</title>
-    <link rel="stylesheet" href="undercover.css?v=2" />
+    <link rel="stylesheet" href="undercover.css?v=3" />
   </head>
   <body>
     <main class="game-shell">
@@ -13,7 +13,7 @@
       <header class="game-header">
         <p class="eyebrow">GAME SOSIAL · TEBAK KATA</p>
         <h1>UNDERCOVER</h1>
-        <p class="subtitle">Kasih clue, diskusi langsung, lalu tandai pemain yang tersingkir!</p>
+        <p class="subtitle">Buka peran rahasia, diskusi langsung, lalu tandai pemain yang tersingkir!</p>
       </header>
 
       <section id="setup-screen" class="game-panel">
@@ -55,8 +55,8 @@
         <div class="rules-note">
           <strong>Cara main</strong>
           <span>1. Buka kata secara rahasia, oper perangkat.</span>
-          <span>2. Semua pemain memberi clue satu per satu.</span>
-          <span>3. Voting langsung bersama, lalu pilih pemain yang tersingkir di layar.</span>
+          <span>2. Diskusi dan voting dilakukan langsung bersama.</span>
+          <span>3. Setelah sepakat, pilih pemain yang tersingkir untuk membuka perannya.</span>
         </div>
       </section>
 
@@ -81,28 +81,11 @@
         <div class="privacy-note">Layar kata akan tertutup sebelum giliran pemain selanjutnya.</div>
       </section>
 
-      <section id="clue-screen" class="game-panel play-panel" hidden>
-        <div class="section-heading">
-          <span id="round-clue-tag" class="step-tag">RONDE 1</span>
-          <h2>Waktunya kasih clue</h2>
-          <p>Jelaskan kata kalian dengan singkat tanpa menyebut kata aslinya, lalu diskusi langsung.</p>
-        </div>
-        <div class="turn-card">
-          <span class="private-label">YANG MEMBERI CLUE</span>
-          <h3 id="clue-player">Pemain 1</h3>
-          <p id="clue-progress">Pemain 1 dari 5</p>
-        </div>
-        <div class="action-row">
-          <p class="soft-note">Sebut clue secara lisan, lalu oper perangkat. Setelah clue, voting dilakukan langsung bersama.</p>
-          <button id="next-clue-button" class="primary-button" type="button">Clue sudah →</button>
-        </div>
-      </section>
-
       <section id="elimination-screen" class="game-panel play-panel" hidden>
         <div class="section-heading">
-          <span id="round-elimination-tag" class="step-tag">RONDE 1 · SESI ELIMINASI</span>
+          <span id="round-elimination-tag" class="step-tag">SESI ELIMINASI 1</span>
           <h2>Siapa yang tersingkir?</h2>
-          <p>Lakukan voting langsung bersama. Setelah sepakat, pilih pemain yang dieliminasi di sini.</p>
+          <p>Diskusi dan voting dilakukan langsung di antara kalian. Setelah sepakat, pilih pemain yang tereliminasi di sini.</p>
         </div>
         <div id="elimination-list" class="elimination-list" role="group" aria-label="Pilih pemain yang dieliminasi"></div>
       </section>
@@ -127,7 +110,7 @@
           <p id="guess-feedback" role="status"></p>
         </div>
         <div class="result-footer">
-          <button id="next-round-button" class="primary-button" type="button">Lanjut ke Ronde Berikutnya →</button>
+          <button id="next-round-button" class="primary-button" type="button">Lanjutkan Diskusi →</button>
         </div>
       </section>
 
@@ -144,6 +127,6 @@
         <button id="play-again-button" class="primary-button" type="button">Main Lagi</button>
       </section>
     </main>
-    <script src="undercover.js?v=2"></script>
+    <script src="undercover.js?v=3"></script>
   </body>
 </html>

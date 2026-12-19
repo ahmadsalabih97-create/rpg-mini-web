@@ -117,7 +117,7 @@ const WORD_PAIRS = [
   { category: "Transportasi", civilian: "Mobil balap", undercover: "Go-kart" },
 ];
 
-const screens = ["setup-screen", "role-screen", "clue-screen", "elimination-screen", "result-screen", "end-screen"]
+const screens = ["setup-screen", "role-screen", "elimination-screen", "result-screen", "end-screen"]
   .map((id) => document.querySelector(`#${id}`));
 const ui = {
   playerCount: document.querySelector("#player-count"),
@@ -135,10 +135,6 @@ const ui = {
   secretWord: document.querySelector("#secret-word"),
   secretNote: document.querySelector("#secret-note"),
   hideWord: document.querySelector("#hide-word-button"),
-  roundClueTag: document.querySelector("#round-clue-tag"),
-  cluePlayer: document.querySelector("#clue-player"),
-  clueProgress: document.querySelector("#clue-progress"),
-  nextClue: document.querySelector("#next-clue-button"),
   roundEliminationTag: document.querySelector("#round-elimination-tag"),
   eliminationList: document.querySelector("#elimination-list"),
   resultTitle: document.querySelector("#result-title"),
@@ -165,9 +161,30 @@ const game = {
   pair: null,
   round: 1,
   roleIndex: 0,
-  clueOrder: [],
-  clueIndex: 0,
-  eliminatedMrWhite: null,
+};
+
+let soundContext;
+
+const soundPatterns = {
+  elimination: [
+    [170, 0.12, "triangle", 0, 0.055],
+    [92, 0.2, "sawtooth", 0.07, 0.04],
+  ],
+  civilianWin: [
+    [523, 0.14, "triangle", 0, 0.045],
+    [659, 0.14, "triangle", 0.12, 0.045],
+    [784, 0.24, "triangle", 0.24, 0.05],
+  ],
+  undercoverWin: [
+    [392, 0.16, "square", 0, 0.035],
+    [330, 0.16, "square", 0.14, 0.035],
+    [262, 0.28, "sawtooth", 0.28, 0.04],
+  ],
+  mrWhiteWin: [
+    [440, 0.12, "sine", 0, 0.04],
+    [660, 0.12, "sine", 0.11, 0.04],
+    [880, 0.25, "sine", 0.22, 0.045],
+  ],
 };
 
 ui.pairCount.textContent = WORD_PAIRS.length;
@@ -232,9 +249,6 @@ function startGame() {
   game.pair = pair;
   game.round = 1;
   game.roleIndex = 0;
-  game.clueOrder = [];
-  game.clueIndex = 0;
-  game.eliminatedMrWhite = null;
   ui.setupError.hidden = true;
   showScreen("role-screen");
   renderRolePass();
@@ -262,12 +276,12 @@ function revealRole() {
     ui.roleBadge.classList.add("undercover");
     ui.roleBadge.textContent = "UNDERCOVER";
     ui.secretWord.textContent = game.pair.undercover;
-    ui.secretNote.textContent = "Samarkan kata ini dan cari tahu kata warga.";
+    ui.secretNote.textContent = "Ingat kata ini. Diskusikan dan samarkan peranmu.";
   } else {
     ui.roleBadge.classList.add("mr-white");
     ui.roleBadge.textContent = "MR. WHITE";
     ui.secretWord.textContent = "Kamu tidak mendapat kata";
-    ui.secretNote.textContent = "Dengarkan clue, berbaur, dan tebak kata warga jika kamu tersingkir.";
+    ui.secretNote.textContent = "Diskusikan seperti pemain lain. Jika tersingkir, tebak kata warga.";
   }
   ui.hideWord.focus();
 }
@@ -276,7 +290,7 @@ function hideRoleAndContinue() {
   game.players[game.roleIndex].seenRole = true;
   game.roleIndex += 1;
   if (game.roleIndex === game.players.length) {
-    startClueRound();
+    startElimination();
   } else {
     renderRolePass();
   }
@@ -286,51 +300,16 @@ function getAlivePlayers() {
   return game.players.filter((player) => player.alive);
 }
 
-function rotatePlayers(players, offset) {
-  if (!players.length) return [];
-  const start = offset % players.length;
-  return [...players.slice(start), ...players.slice(0, start)];
-}
-
-function startClueRound() {
-  const alivePlayers = getAlivePlayers();
-  if (alivePlayers.length === 1) {
-    finishGame(alivePlayers[0].role === "mr-white" ? "mr-white" : alivePlayers[0].role);
-    return;
-  }
-  if (alivePlayers.length === 0) {
-    finishGame("civilian");
-    return;
-  }
-  game.clueOrder = rotatePlayers(alivePlayers, game.round - 1);
-  game.clueIndex = 0;
-  showScreen("clue-screen");
-  renderClueTurn();
-}
-
-function renderClueTurn() {
-  const player = game.clueOrder[game.clueIndex];
-  ui.roundClueTag.textContent = `RONDE ${game.round}`;
-  ui.cluePlayer.textContent = player.name;
-  ui.clueProgress.textContent = `Pemain ${game.clueIndex + 1} dari ${game.clueOrder.length}`;
-  ui.nextClue.textContent = game.clueIndex === game.clueOrder.length - 1
-    ? "Semua sudah kasih clue · Sesi eliminasi →"
-    : "Clue sudah · Pemain berikutnya →";
-}
-
-function nextClue() {
-  game.clueIndex += 1;
-  if (game.clueIndex >= game.clueOrder.length) {
-    startElimination();
-    return;
-  }
-  renderClueTurn();
-}
-
 function startElimination() {
-  ui.roundEliminationTag.textContent = `RONDE ${game.round} · SESI ELIMINASI`;
+  const alivePlayers = getAlivePlayers();
+  if (alivePlayers.length < 2) {
+    const survivor = alivePlayers[0];
+    finishGame(survivor ? survivor.role : "civilian");
+    return;
+  }
+  ui.roundEliminationTag.textContent = `SESI ELIMINASI ${game.round}`;
   ui.eliminationList.replaceChildren();
-  getAlivePlayers().forEach((player) => {
+  alivePlayers.forEach((player) => {
     const button = document.createElement("button");
     button.className = "elimination-button";
     button.type = "button";
@@ -346,14 +325,14 @@ function eliminatePlayer(playerId) {
   const eliminated = game.players.find((player) => player.id === playerId);
   if (!eliminated || !eliminated.alive) return;
   eliminated.alive = false;
+  playSound("elimination");
   ui.eliminatedPlayer.textContent = eliminated.name;
   ui.resultTitle.textContent = "Pemain tersingkir";
-  ui.resultSummary.textContent = `${eliminated.name} dipilih untuk dieliminasi setelah voting langsung.`;
+  ui.resultSummary.textContent = `${eliminated.name} dipilih dalam voting langsung.`;
   ui.guessPanel.hidden = true;
   ui.nextRound.hidden = false;
   ui.eliminationCard.hidden = false;
   if (eliminated.role === "mr-white") {
-    game.eliminatedMrWhite = eliminated;
     ui.eliminatedRole.textContent = "Perannya belum dibuka. Mr. White masih punya satu kesempatan!";
     ui.guessInput.value = "";
     ui.guessFeedback.textContent = "";
@@ -396,7 +375,6 @@ function submitMrWhiteGuess() {
   ui.guessInput.disabled = true;
   ui.guessButton.disabled = true;
   ui.eliminatedRole.textContent = `Peran: Mr. White. Kata warga: ${game.pair.civilian}.`;
-  game.eliminatedMrWhite = null;
   const winner = getWinner();
   if (winner) {
     finishGame(winner);
@@ -438,17 +416,44 @@ function finishGame(winner) {
     ui.finalPlayers.append(chip);
   });
   showScreen("end-screen");
+  playSound({
+    civilian: "civilianWin",
+    undercover: "undercoverWin",
+    "mr-white": "mrWhiteWin",
+  }[winner]);
+}
+
+function playSound(patternName) {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+  if (!soundContext) soundContext = new AudioContextClass();
+  if (soundContext.state === "suspended") soundContext.resume();
+
+  const startTime = soundContext.currentTime + 0.02;
+  soundPatterns[patternName].forEach(([frequency, duration, wave, delay, volume]) => {
+    const oscillator = soundContext.createOscillator();
+    const gain = soundContext.createGain();
+    const noteStart = startTime + delay;
+    oscillator.type = wave;
+    oscillator.frequency.setValueAtTime(frequency, noteStart);
+    gain.gain.setValueAtTime(0.0001, noteStart);
+    gain.gain.linearRampToValueAtTime(volume, noteStart + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, noteStart + duration);
+    oscillator.connect(gain);
+    gain.connect(soundContext.destination);
+    oscillator.start(noteStart);
+    oscillator.stop(noteStart + duration);
+  });
 }
 
 function nextRound() {
   game.round += 1;
-  startClueRound();
+  startElimination();
 }
 
 ui.start.addEventListener("click", startGame);
 ui.revealWord.addEventListener("click", revealRole);
 ui.hideWord.addEventListener("click", hideRoleAndContinue);
-ui.nextClue.addEventListener("click", nextClue);
 ui.nextRound.addEventListener("click", nextRound);
 ui.guessButton.addEventListener("click", submitMrWhiteGuess);
 ui.guessInput.addEventListener("keydown", (event) => {

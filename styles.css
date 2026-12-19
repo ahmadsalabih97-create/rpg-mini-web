@@ -267,14 +267,129 @@ kbd {
   line-height: 1.55;
 }
 
-.battle-panel {
-  border-color: #bd6450;
-  background: #462e2b;
-  animation: panel-pop 180ms steps(3, end);
+.battle-screen {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: 18px;
+  background:
+    radial-gradient(ellipse at 50% 20%, rgba(128, 62, 56, 0.3), transparent 38rem),
+    rgba(8, 13, 16, 0.97);
+  animation: battle-enter 240ms steps(4, end);
 }
 
-.battle-panel .stat-line {
-  color: #f3c9a6;
+.battle-screen-shell {
+  width: min(940px, 100%);
+  padding: 16px;
+  border: 4px solid #c18b59;
+  background: #202b30;
+  box-shadow: 8px 8px 0 #090e10, 0 0 0 4px #473c34;
+}
+
+.battle-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 0.9fr);
+  gap: 20px;
+  align-items: end;
+  margin-bottom: 12px;
+}
+
+.battle-header h2 {
+  margin: 0;
+  color: #ffe4a0;
+  font-size: clamp(1.1rem, 3vw, 1.8rem);
+  text-shadow: 3px 3px #8d403b;
+}
+
+.battle-header .eyebrow {
+  margin-bottom: 5px;
+  color: #ff9774;
+}
+
+.battle-enemy-hud {
+  padding: 10px;
+  border: 2px solid #896447;
+  background: #392f30;
+}
+
+.battle-stat-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+  color: #eadbb3;
+  font-size: 0.7rem;
+}
+
+.battle-stat-line strong {
+  color: white;
+}
+
+.battle-arena {
+  overflow: hidden;
+  border: 3px solid #9a7950;
+  background: #263d49;
+  box-shadow: inset 0 0 0 4px #111c21;
+}
+
+#battle-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.battle-bottom {
+  display: grid;
+  grid-template-columns: minmax(190px, 0.75fr) minmax(0, 1.4fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.battle-player-hud,
+.battle-commands {
+  padding: 12px;
+  border: 2px solid #71815d;
+  background: #293d34;
+}
+
+.battle-label {
+  margin: 0 0 9px;
+  color: #f0c75e;
+  font-size: 0.68rem;
+  font-weight: 900;
+}
+
+.battle-player-hud .energy-bar {
+  margin: 5px 0 9px;
+}
+
+.battle-player-hud .energy-pip {
+  border-color: #17251f;
+}
+
+.battle-commands .monster-intent {
+  min-height: 34px;
+  margin: 0 0 9px;
+  color: #f6d48c;
+  font-size: 0.7rem;
+  line-height: 1.45;
+}
+
+.battle-message {
+  min-height: 28px;
+  margin: 9px 0 0;
+  color: #e9e4bd;
+  font-size: 0.65rem;
+  line-height: 1.45;
+}
+
+body.battle-open {
+  overflow: hidden;
 }
 
 .monster-intent {
@@ -403,8 +518,8 @@ kbd {
   display: none !important;
 }
 
-@keyframes panel-pop {
-  from { transform: scale(0.96); opacity: 0.5; }
+@keyframes battle-enter {
+  from { opacity: 0; transform: scale(1.015); }
 }
 
 @keyframes danger-flash {
@@ -448,7 +563,6 @@ kbd {
   .hero-card,
   .quest-card,
   .message-card,
-  .battle-panel,
   .restart,
   .game-link {
     grid-column: 1 / -1;
@@ -456,6 +570,54 @@ kbd {
 
   .world-help {
     font-size: 0.57rem;
+  }
+
+  @media (max-width: 600px) {
+    .battle-screen {
+      padding: 8px;
+      align-items: start;
+    }
+
+    .battle-screen-shell {
+      padding: 10px;
+    }
+
+    .battle-header {
+      grid-template-columns: 1fr;
+      gap: 9px;
+    }
+
+    .battle-bottom {
+      grid-template-columns: 1fr;
+    }
+
+    .battle-player-hud {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 12px;
+    }
+
+    .battle-label,
+    .battle-player-hud .meter {
+      grid-column: 1 / -1;
+    }
+
+    .battle-player-hud .stat-line {
+      margin: 4px 0;
+    }
+
+    .battle-player-hud .energy-bar {
+      grid-column: 1 / -1;
+    }
+
+    .battle-actions {
+      gap: 5px;
+    }
+
+    .battle-action {
+      min-height: 48px;
+      font-size: 0.58rem;
+    }
   }
 
 }

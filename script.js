@@ -7,6 +7,9 @@ const START_HP = 50;
 const canvas = document.querySelector("#world");
 const ctx = canvas.getContext("2d");
 ctx.imageSmoothingEnabled = false;
+const battleCanvas = document.querySelector("#battle-canvas");
+const battleCtx = battleCanvas.getContext("2d");
+battleCtx.imageSmoothingEnabled = false;
 
 const world = Array.from({ length: MAP_ROWS }, () => Array(MAP_COLS).fill("."));
 for (let x = 0; x < MAP_COLS; x += 1) {
@@ -54,6 +57,16 @@ const heroSprite = [
   "...TGTW.",
   "..BB.BB.",
 ];
+const heroWalkingSprite = [
+  "....HH..",
+  "...HHHH.",
+  "...HSSS.",
+  "...SEES.",
+  "..TSSST.",
+  "..TGGTW.",
+  "..TGTW..",
+  ".BB..BB.",
+];
 const slimeSprite = [
   "........", "........", "...RR...", "..RRRR..",
   ".RRYYRR.", ".RRRRRR.", "..R..R..", "........",
@@ -85,10 +98,14 @@ let crystals = 0;
 let guardsDefeated = 0;
 let level = 1;
 let activeEnemy = null;
+let battleDisplayEnemy = null;
 let guarding = false;
 let gameOver = false;
 let won = false;
 let lastMoveAt = 0;
+let walkMotion = null;
+let battleAnimations = [];
+let battleAnimationEnd = 0;
 let audioContext;
 let musicTimer;
 let musicEnabled = false;
@@ -105,17 +122,25 @@ const ui = {
   level: document.querySelector("#level"),
   goal: document.querySelector("#quest-goal"),
   message: document.querySelector("#message"),
-  battlePanel: document.querySelector("#battle-panel"),
+  battleScreen: document.querySelector("#battle-screen"),
   battleTitle: document.querySelector("#battle-title"),
   enemyName: document.querySelector("#enemy-name"),
   enemyHp: document.querySelector("#monster-hp"),
   enemyHealth: document.querySelector("#monster-health"),
   enemyIntent: document.querySelector("#monster-intent"),
+  battleMessage: document.querySelector("#battle-message"),
+  battlePlayerHp: document.querySelector("#battle-player-hp"),
+  battlePlayerHealth: document.querySelector("#battle-player-health"),
+  battleEnergy: document.querySelector("#battle-energy"),
+  battleEnergyBar: document.querySelector("#battle-energy-bar"),
+  battlePotions: document.querySelector("#battle-potions"),
+  battleLevel: document.querySelector("#battle-level"),
   attack: document.querySelector("#attack-button"),
   special: document.querySelector("#special-button"),
   guard: document.querySelector("#guard-button"),
   heal: document.querySelector("#heal-button"),
   restart: document.querySelector("#restart-button"),
+  battleRestart: document.querySelector("#battle-restart"),
   sound: document.querySelector("#sound-button"),
 };
 
@@ -125,6 +150,7 @@ function randomBetween(min, max) {
 
 function setMessage(text) {
   ui.message.textContent = text;
+  ui.battleMessage.textContent = text;
 }
 
 function updateHud() {
@@ -137,11 +163,18 @@ function updateHud() {
   ui.guards.textContent = `${guardsDefeated} / 3`;
   ui.level.textContent = level;
   ui.energyBar.replaceChildren();
+  ui.battlePlayerHp.textContent = `${Math.max(0, playerHp)} / ${maxPlayerHp}`;
+  ui.battlePlayerHealth.style.width = `${Math.max(0, playerHp) / maxPlayerHp * 100}%`;
+  ui.battleEnergy.textContent = `${energy} / ${MAX_ENERGY}`;
+  ui.battlePotions.textContent = potions;
+  ui.battleLevel.textContent = level;
+  ui.battleEnergyBar.replaceChildren();
 
   for (let i = 0; i < MAX_ENERGY; i += 1) {
     const pip = document.createElement("span");
     pip.className = `energy-pip${i < energy ? " filled" : ""}`;
     ui.energyBar.append(pip);
+    ui.battleEnergyBar.append(pip.cloneNode());
   }
 
   ui.attack.disabled = !activeEnemy || gameOver;
@@ -210,23 +243,26 @@ function drawTile(x, y, tile, time) {
   }
 }
 
-function drawSprite(sprite, x, y, bob = 0, facing = "down") {
-  const size = 4;
-  ctx.save();
-  if (facing === "left") {
-    ctx.translate((x + 1) * TILE, 0);
-    ctx.scale(-1, 1);
-    x = 0;
+function drawPixelSprite(target, sprite, left, top, size, mirrored = false) {
+  target.save();
+  if (mirrored) {
+    target.translate(left + 8 * size, 0);
+    target.scale(-1, 1);
+    left = 0;
   }
   sprite.forEach((row, rowIndex) => {
     [...row].forEach((pixel, columnIndex) => {
       const color = colors[pixel];
       if (!color) return;
-      ctx.fillStyle = color;
-      ctx.fillRect(x * TILE + columnIndex * size + 4, y * TILE + rowIndex * size + 3 + bob, size, size);
+      target.fillStyle = color;
+      target.fillRect(left + columnIndex * size, top + rowIndex * size, size, size);
     });
   });
-  ctx.restore();
+  target.restore();
+}
+
+function drawSprite(sprite, x, y, bob = 0, facing = "down") {
+  drawPixelSprite(ctx, sprite, x * TILE + 4, y * TILE + 3 + bob, 4, facing === "left");
 }
 
 function getEnemySprite(enemy) {
@@ -261,6 +297,117 @@ function drawItem(item, time) {
   }
 }
 
+function queueBattleAnimation(actor, motion, duration = 280) {
+  const start = Math.max(performance.now(), battleAnimationEnd);
+  const animation = { actor, motion, start, end: start + duration };
+  battleAnimations.push(animation);
+  battleAnimationEnd = animation.end;
+}
+
+function getBattlePose(actor, time) {
+  const animation = battleAnimations.find((entry) =>
+    (entry.actor === actor || entry.actor === "both") && time >= entry.start && time <= entry.end);
+  if (!animation) return { offset: 0, bob: 0, flash: false, motion: "" };
+
+  const progress = (time - animation.start) / (animation.end - animation.start);
+  if (animation.motion === "enter") {
+    const distance = (1 - progress) * 84;
+    return { offset: actor === "hero" ? -distance : distance, bob: 0, flash: false, motion: animation.motion };
+  }
+  if (animation.motion === "attack") {
+    const thrust = Math.sin(progress * Math.PI) * 70;
+    return { offset: actor === "hero" ? thrust : -thrust, bob: 0, flash: false, motion: animation.motion };
+  }
+  if (animation.motion === "hurt") {
+    return { offset: Math.sin(progress * Math.PI * 8) * 7, bob: 0, flash: Math.floor(progress * 12) % 2 === 0, motion: animation.motion };
+  }
+  if (animation.motion === "heal") {
+    return { offset: 0, bob: -Math.sin(progress * Math.PI) * 14, flash: false, motion: animation.motion };
+  }
+  if (animation.motion === "charge") {
+    return { offset: Math.sin(progress * Math.PI * 6) * 5, bob: 0, flash: Math.floor(progress * 8) % 2 === 0, motion: animation.motion };
+  }
+  if (animation.motion === "block") {
+    return { offset: actor === "hero" ? -5 : 0, bob: -Math.sin(progress * Math.PI) * 4, flash: false, motion: animation.motion };
+  }
+  return { offset: 0, bob: 0, flash: false, motion: animation.motion };
+}
+
+function drawBattleScene(time, enemy) {
+  const target = battleCtx;
+  const width = battleCanvas.width;
+  const height = battleCanvas.height;
+  const floorY = 218;
+
+  target.clearRect(0, 0, width, height);
+  target.fillStyle = enemy.boss ? "#29243d" : "#2d4556";
+  target.fillRect(0, 0, width, height);
+
+  for (let i = 0; i < 24; i += 1) {
+    const starX = (i * 83 + 17) % width;
+    const starY = (i * 41 + 13) % 145;
+    target.fillStyle = Math.sin(time / 180 + i) > 0.35 ? "#d9dfa9" : "#74899a";
+    target.fillRect(starX, starY, 3, 3);
+  }
+
+  target.fillStyle = enemy.boss ? "#46334c" : "#435c62";
+  for (let i = 0; i < 12; i += 1) {
+    const mountainX = i * 58 - 20;
+    const peak = 84 + (i % 3) * 18;
+    target.fillRect(mountainX, peak + 28, 62, floorY - peak - 28);
+    target.fillRect(mountainX + 12, peak + 12, 38, 18);
+    target.fillRect(mountainX + 22, peak, 18, 14);
+  }
+
+  target.fillStyle = enemy.boss ? "#3d3439" : "#345545";
+  for (let i = 0; i < 10; i += 1) {
+    const treeX = i * 70 - 10;
+    target.fillRect(treeX + 15, 137, 12, 76);
+    target.fillRect(treeX, 126, 42, 18);
+    target.fillRect(treeX + 7, 112, 28, 18);
+  }
+
+  target.fillStyle = enemy.boss ? "#55403f" : "#7c6847";
+  target.fillRect(0, floorY, width, height - floorY);
+  target.fillStyle = enemy.boss ? "#76504c" : "#91a05a";
+  target.fillRect(0, floorY, width, 10);
+  for (let i = 0; i < 30; i += 1) {
+    target.fillStyle = i % 2 ? "#64523b" : "#8a7450";
+    target.fillRect((i * 47 + 13) % width, floorY + 19 + (i * 23) % 55, 9, 4);
+  }
+
+  const heroPose = getBattlePose("hero", time);
+  const enemyPose = getBattlePose("enemy", time);
+  const heroX = 184 + heroPose.offset;
+  const enemyX = 454 + enemyPose.offset;
+  const heroTop = floorY - 70 + heroPose.bob;
+  const enemyTop = floorY - 70 + enemyPose.bob;
+
+  target.fillStyle = "rgba(10, 15, 17, 0.45)";
+  target.fillRect(136, floorY - 3, 100, 11);
+  target.fillRect(404, floorY - 3, 100, 11);
+  drawPixelSprite(target, heroSprite, heroX - 32, heroTop, 8);
+  drawPixelSprite(target, getEnemySprite(enemy), enemyX - 32, enemyTop, 8, true);
+
+  if (heroPose.flash) {
+    target.strokeStyle = heroPose.motion === "hurt" ? "#fff6d0" : "#8cf0a1";
+    target.lineWidth = 4;
+    target.strokeRect(heroX - 35, heroTop - 3, 70, 70);
+  }
+  if (enemyPose.flash) {
+    target.strokeStyle = enemyPose.motion === "charge" ? "#ff8c63" : "#fff6d0";
+    target.lineWidth = 4;
+    target.strokeRect(enemyX - 35, enemyTop - 3, 70, 70);
+  }
+  if (heroPose.motion === "attack" && heroPose.offset > 45) {
+    target.fillStyle = "#fff2a1";
+    target.fillRect(304, floorY - 46, 34, 5);
+    target.fillRect(321, floorY - 58, 5, 28);
+  }
+
+  battleAnimations = battleAnimations.filter((animation) => animation.end >= time - 20);
+}
+
 function render(time = 0) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   for (let y = 0; y < MAP_ROWS; y += 1) {
@@ -277,8 +424,27 @@ function render(time = 0) {
     drawSprite(getEnemySprite(enemy), enemy.x, enemy.y, bob);
   });
 
-  const heroBob = Math.round(Math.sin(time / 120) * 1.5);
-  drawSprite(heroSprite, player.x, player.y, heroBob, player.facing);
+  let drawX = player.x;
+  let drawY = player.y;
+  let walking = false;
+  let walkPhase = 0;
+  if (walkMotion) {
+    const progress = Math.min(1, (time - walkMotion.start) / walkMotion.duration);
+    if (progress >= 1) {
+      walkMotion = null;
+    } else {
+      walking = true;
+      const steppedProgress = Math.floor(progress * 8) / 8;
+      drawX = walkMotion.fromX + (walkMotion.toX - walkMotion.fromX) * steppedProgress;
+      drawY = walkMotion.fromY + (walkMotion.toY - walkMotion.fromY) * steppedProgress;
+      walkPhase = Math.floor((time - walkMotion.start) / 55);
+    }
+  }
+  const heroBob = walking ? (walkPhase % 2 ? -2 : 1) : Math.round(Math.sin(time / 180) * 1);
+  drawSprite(walking && walkPhase % 2 ? heroWalkingSprite : heroSprite, drawX, drawY, heroBob, player.facing);
+
+  const displayEnemy = activeEnemy || battleDisplayEnemy;
+  if (!ui.battleScreen.hidden && displayEnemy) drawBattleScene(time, displayEnemy);
   window.requestAnimationFrame(render);
 }
 
@@ -338,6 +504,14 @@ function movePlayer(direction) {
     return;
   }
 
+  walkMotion = {
+    fromX: player.x,
+    fromY: player.y,
+    toX: nextX,
+    toY: nextY,
+    start: now,
+    duration: 130,
+  };
   player.x = nextX;
   player.y = nextY;
   playSound("step");
@@ -346,10 +520,15 @@ function movePlayer(direction) {
 
 function startBattle(enemy) {
   activeEnemy = enemy;
+  battleDisplayEnemy = enemy;
   guarding = false;
   enemy.turn = 0;
   enemy.heavyQueued = false;
-  ui.battlePanel.hidden = false;
+  battleAnimations = [];
+  battleAnimationEnd = performance.now();
+  ui.battleScreen.hidden = false;
+  ui.battleRestart.hidden = true;
+  document.body.classList.add("battle-open");
   ui.battleTitle.textContent = enemy.boss ? "BOSS: PERTARUNGAN" : "PERTARUNGAN";
   ui.enemyName.textContent = enemy.name;
   ui.enemyIntent.textContent = enemy.boss
@@ -359,16 +538,21 @@ function startBattle(enemy) {
   setMessage(`Duel dimulai melawan ${enemy.name}! Pilih aksi pertamamu.`);
   playSound("encounter");
   updateBattleHud();
+  queueBattleAnimation("both", "enter", 350);
+  window.setTimeout(() => ui.attack.focus(), 0);
 }
 
 function updateBattleHud() {
-  if (!activeEnemy) return;
-  ui.enemyHp.textContent = `${Math.max(0, activeEnemy.hp)} / ${activeEnemy.maxHp}`;
-  ui.enemyHealth.style.width = `${Math.max(0, activeEnemy.hp) / activeEnemy.maxHp * 100}%`;
+  const enemy = activeEnemy || battleDisplayEnemy;
+  if (!enemy) return;
+  ui.enemyHp.textContent = `${Math.max(0, enemy.hp)} / ${enemy.maxHp}`;
+  ui.enemyHealth.style.width = `${Math.max(0, enemy.hp) / enemy.maxHp * 100}%`;
   updateHud();
 }
 
 function enemyDamagePlayer(min, max, heavy = false) {
+  queueBattleAnimation("enemy", "attack", heavy ? 340 : 260);
+  queueBattleAnimation("hero", "hurt", 220);
   const rawDamage = randomBetween(min, max);
   const damage = guarding ? Math.ceil(rawDamage * 0.25) : rawDamage;
   playerHp -= damage;
@@ -391,6 +575,7 @@ function enemyTurn() {
     ui.enemyIntent.textContent = `${activeEnemy.name} mengumpulkan tenaga! Blok untuk menahan serangan berikutnya.`;
     ui.enemyIntent.classList.add("warning");
     setMessage(`${activeEnemy.name} mengumpulkan tenaga. Serangan berat berikutnya akan sakit!`);
+    queueBattleAnimation("enemy", "charge", 300);
     playSound("charge");
   } else {
     enemyDamagePlayer(...activeEnemy.damage);
@@ -403,6 +588,7 @@ function enemyTurn() {
     gameOver = true;
     setMessage("Pahlawan tumbang! Jelajahi lagi dan coba strategi berbeda.");
     ui.restart.hidden = false;
+    ui.battleRestart.hidden = false;
   }
 }
 
@@ -422,6 +608,8 @@ function resolvePlayerTurn(action) {
 
 function hitEnemy(amount, label) {
   activeEnemy.hp = Math.max(0, activeEnemy.hp - amount);
+  queueBattleAnimation("hero", "attack", 270);
+  queueBattleAnimation("enemy", "hurt", 220);
   setMessage(`${label}! ${activeEnemy.name} menerima ${amount} damage.`);
   playSound("hit");
 }
@@ -431,16 +619,22 @@ function defeatEnemy() {
   enemies.splice(enemies.indexOf(defeated), 1);
   activeEnemy = null;
   guarding = false;
-  ui.battlePanel.hidden = true;
 
   if (defeated.boss) {
     won = true;
     gameOver = true;
+    battleDisplayEnemy = defeated;
     setMessage("Raja Hutan tumbang! Kamu menyelamatkan Hutan Pixel. Tamat!");
     ui.goal.textContent = "Petualangan selesai! Kamu adalah legenda hutan.";
     ui.restart.hidden = false;
+    ui.battleRestart.hidden = false;
+    ui.enemyIntent.textContent = "Raja Hutan telah dikalahkan!";
+    ui.enemyIntent.classList.remove("warning");
     playSound("win");
   } else {
+    ui.battleScreen.hidden = true;
+    document.body.classList.remove("battle-open");
+    battleDisplayEnemy = null;
     guardsDefeated += 1;
     level += 1;
     maxPlayerHp += 5;
@@ -482,6 +676,7 @@ ui.special.addEventListener("click", () => {
 ui.guard.addEventListener("click", () => resolvePlayerTurn(() => {
   guarding = true;
   energy = Math.min(MAX_ENERGY, energy + 1);
+  queueBattleAnimation("hero", "block", 300);
   setMessage("Kamu bersiap bertahan. Damage serangan berikutnya berkurang 75%.");
   playSound("block");
 }));
@@ -492,6 +687,7 @@ ui.heal.addEventListener("click", () => {
     const healed = Math.min(18, maxPlayerHp - playerHp);
     playerHp += healed;
     potions -= 1;
+    queueBattleAnimation("hero", "heal", 360);
     setMessage(`Ramuan memulihkan ${healed} HP. Sisa ramuan: ${potions}.`);
     playSound("heal");
   });
@@ -509,9 +705,13 @@ function restartGame() {
   guardsDefeated = 0;
   level = 1;
   activeEnemy = null;
+  battleDisplayEnemy = null;
   guarding = false;
   gameOver = false;
   won = false;
+  walkMotion = null;
+  battleAnimations = [];
+  battleAnimationEnd = 0;
   enemies.splice(0, enemies.length,
     { id: "guard-1", name: "Slime Hutan", x: 13, y: 4, hp: 42, maxHp: 42, damage: [5, 9], heavy: [12, 17], boss: false, turn: 0, heavyQueued: false },
     { id: "guard-2", name: "Goblin Penjaga", x: 4, y: 8, hp: 54, maxHp: 54, damage: [6, 10], heavy: [13, 18], boss: false, turn: 0, heavyQueued: false },
@@ -519,14 +719,17 @@ function restartGame() {
     { id: "forest-boss", name: "Raja Hutan", x: 17, y: 11, hp: 115, maxHp: 115, damage: [9, 14], heavy: [18, 24], boss: true, turn: 0, heavyQueued: false },
   );
   items.forEach((item) => { item.collected = false; });
-  ui.battlePanel.hidden = true;
+  ui.battleScreen.hidden = true;
+  document.body.classList.remove("battle-open");
   ui.restart.hidden = true;
+  ui.battleRestart.hidden = true;
   setMessage("Gunakan WASD atau tombol arah untuk mulai menjelajah!");
   updateQuest();
   updateHud();
 }
 
 ui.restart.addEventListener("click", restartGame);
+ui.battleRestart.addEventListener("click", restartGame);
 
 const movementKeys = {
   ArrowUp: "up", w: "up", W: "up",

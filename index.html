@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>RPG Mini: Hutan Pixel</title>
-    <link rel="stylesheet" href="styles.css?v=explore2" />
+    <link rel="stylesheet" href="styles.css?v=explore3" />
   </head>
   <body>
     <main class="game-shell">
@@ -60,10 +60,36 @@
             <div id="message" role="status" aria-live="polite">Gunakan WASD atau tombol arah untuk mulai menjelajah!</div>
           </section>
 
-          <section id="battle-panel" class="hud-card battle-panel" hidden>
+          <button id="restart-button" class="restart" type="button" hidden>Mulai Petualangan Lagi</button>
+          <a class="game-link" href="tebak_angka.html">Mainkan Tebak Angka</a>
+        </aside>
+      </div>
+    </main>
+    <section id="battle-screen" class="battle-screen" role="dialog" aria-modal="true" aria-labelledby="battle-title" hidden>
+      <div class="battle-screen-shell">
+        <header class="battle-header">
+          <div>
+            <p class="eyebrow">PERTARUNGAN DIMULAI</p>
             <h2 id="battle-title">PERTARUNGAN</h2>
-            <div class="stat-line"><span id="enemy-name">Monster</span><strong id="monster-hp">100 / 100</strong></div>
+          </div>
+          <div class="battle-enemy-hud">
+            <div class="battle-stat-line"><span id="enemy-name">Monster</span><strong id="monster-hp">100 / 100</strong></div>
             <div class="meter"><div id="monster-health" class="meter-fill monster-fill"></div></div>
+          </div>
+        </header>
+        <div class="battle-arena">
+          <canvas id="battle-canvas" width="640" height="300" aria-label="Arena duel pixel"></canvas>
+        </div>
+        <div class="battle-bottom">
+          <section class="battle-player-hud">
+            <p class="battle-label">PAHLAWAN · LV <span id="battle-level">1</span></p>
+            <div class="battle-stat-line"><span>HP</span><strong id="battle-player-hp">50 / 50</strong></div>
+            <div class="meter"><div id="battle-player-health" class="meter-fill health-fill"></div></div>
+            <div class="battle-stat-line"><span>ENERGI</span><strong id="battle-energy">2 / 4</strong></div>
+            <div id="battle-energy-bar" class="energy-bar"></div>
+            <div class="battle-stat-line"><span>RAMUAN</span><strong id="battle-potions">1</strong></div>
+          </section>
+          <section class="battle-commands" aria-label="Aksi pertarungan">
             <p id="monster-intent" class="monster-intent">Monster siap menyerang.</p>
             <div class="battle-actions">
               <button id="attack-button" class="battle-action attack" type="button">Serangan Cepat <small>9-14 dmg · +1 energi</small></button>
@@ -71,12 +97,12 @@
               <button id="guard-button" class="battle-action guard" type="button">Blok <small>Tahan 75% damage</small></button>
               <button id="heal-button" class="battle-action heal" type="button">Ramuan <small>Pulihkan 18 HP</small></button>
             </div>
+            <p id="battle-message" class="battle-message" role="status" aria-live="polite"></p>
+            <button id="battle-restart" class="restart battle-restart" type="button" hidden>Mulai Petualangan Lagi</button>
           </section>
-          <button id="restart-button" class="restart" type="button" hidden>Mulai Petualangan Lagi</button>
-          <a class="game-link" href="tebak_angka.html">Mainkan Tebak Angka</a>
-        </aside>
+        </div>
       </div>
-    </main>
-    <script src="script.js?v=explore1"></script>
+    </section>
+    <script src="script.js?v=explore3"></script>
   </body>
 </html>

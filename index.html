@@ -4,13 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>RPG Mini</title>
-    <link rel="stylesheet" href="styles.css?v=dd30891" />
+    <link rel="stylesheet" href="styles.css?v=tactics1" />
   </head>
   <body>
     <main class="game">
       <header>
         <p class="eyebrow">Petualangan Aby</p>
         <h1>RPG Mini</h1>
+        <button id="sound-button" class="sound-toggle" type="button" aria-pressed="false">
+          🔇 Nyalakan musik &amp; suara
+        </button>
       </header>
 
       <section class="arena" aria-label="Arena pertarungan">
@@ -67,7 +70,7 @@
           <h2>Monster</h2>
           <div class="hp-row">
             <span>HP</span>
-            <strong id="monster-hp">100 / 100</strong>
+            <strong id="monster-hp">140 / 140</strong>
           </div>
           <div class="health-bar" aria-label="HP monster">
             <div id="monster-health" class="health-fill"></div>
@@ -75,22 +78,40 @@
         </article>
       </section>
 
+      <section class="battle-status" aria-label="Status pertarungan">
+        <div class="resource-card">
+          <div class="resource-heading"><span>Energi</span><strong id="energy-text">2 / 4</strong></div>
+          <div id="energy-bar" class="energy-bar" aria-label="Energi pahlawan"></div>
+        </div>
+        <div class="resource-card potion-card">
+          <span>Ramuan</span>
+          <strong id="potion-count">3</strong>
+        </div>
+        <p id="monster-intent" class="monster-intent" role="status">Monster siap menyerang.</p>
+      </section>
+
       <section class="controls" aria-label="Kontrol permainan">
         <button id="attack-button" class="action attack" type="button">
-          <span>Serang</span>
-          <small>Damage acak</small>
+          <span>Serangan Cepat</span>
+          <small>Damage 9-14 · +1 energi</small>
+        </button>
+        <button id="special-button" class="action special" type="button">
+          <span>Serangan Berat</span>
+          <small>Damage 24-32 · butuh 3 energi</small>
+        </button>
+        <button id="guard-button" class="action guard" type="button">
+          <span>Blok</span>
+          <small>Tahan 75% damage berikutnya · +1 energi</small>
         </button>
         <button id="heal-button" class="action heal" type="button">
-          <span>Sembuh</span>
-          <small>+10 sampai +20 HP</small>
+          <span>Ramuan</span>
+          <small>Pulihkan 18 HP · stok terbatas</small>
         </button>
       </section>
 
       <section class="battle-log">
         <h2>Catatan Pertempuran</h2>
-        <div id="log" class="log" role="log" aria-live="polite">
-          <p>Monster muncul! Pilih aksimu.</p>
-        </div>
+        <div id="log" class="log" role="log" aria-live="polite"></div>
       </section>
 
       <button id="restart-button" class="restart" type="button" hidden>
@@ -99,6 +120,6 @@
       <a class="game-link" href="tebak_angka.html">Mainkan Tebak Angka</a>
     </main>
 
-    <script src="script.js?v=pixel"></script>
+    <script src="script.js?v=tactics1"></script>
   </body>
 </html>

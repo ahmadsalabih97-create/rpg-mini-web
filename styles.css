@@ -267,7 +267,7 @@ h1 {
   animation: monster-lunge 380ms steps(4, end);
 }
 
-.fighter.hit .avatar {
+.fighter.hit .avatar svg {
   animation: hit-flash 420ms steps(3, end);
 }
 

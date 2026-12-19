@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Tebak Angka</title>
-    <link rel="stylesheet" href="tebak_angka.css" />
+    <link rel="stylesheet" href="tebak_angka.css?v=rank1" />
   </head>
   <body>
     <main class="game-card">
@@ -22,6 +22,12 @@
         <div class="attempt-dots" id="attempt-dots" aria-hidden="true"></div>
       </section>
 
+      <section class="record-strip" aria-label="Rekor pemain">
+        <div><span>Skor terbaik</span><strong id="best-score">0</strong></div>
+        <div><span>Streak saat ini</span><strong id="current-streak">0</strong></div>
+        <div><span>Streak terbaik</span><strong id="best-streak">0</strong></div>
+      </section>
+
       <form id="guess-form" autocomplete="off">
         <label for="guess">Masukkan tebakan Anda</label>
         <div class="input-row">
@@ -34,6 +40,18 @@
         <div id="hint" class="hint">Mulai tebak angkanya!</div>
       </section>
 
+      <section id="win-card" class="win-card" aria-live="polite" hidden>
+        <div class="rank-emblem" aria-hidden="true">★</div>
+        <p class="win-label">GELAR TERBUKA</p>
+        <h2 id="rank-title">Master Angka</h2>
+        <p id="rank-summary" class="rank-summary"></p>
+        <div class="rank-stats">
+          <div><span>SKOR RONDE</span><strong id="round-score">0</strong></div>
+          <div><span>STREAK</span><strong id="win-streak">0</strong></div>
+          <div><span>REKOR</span><strong id="win-best-score">0</strong></div>
+        </div>
+      </section>
+
       <section class="history">
         <h2>Riwayat Tebakan</h2>
         <ol id="history-list"></ol>
@@ -43,6 +61,6 @@
       <a class="game-link" href="index.html">Kembali ke RPG Mini</a>
     </main>
 
-    <script src="tebak_angka.js"></script>
+    <script src="tebak_angka.js?v=rank1"></script>
   </body>
 </html>

@@ -237,6 +237,21 @@ h1 {
   font-weight: 800;
 }
 
+.game-link {
+  display: block;
+  margin-top: 12px;
+  color: var(--green-dark);
+  font-family: Arial, sans-serif;
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+}
+
+.game-link:hover {
+  text-decoration: underline;
+}
+
 @media (max-width: 580px) {
   body {
     padding: 10px;

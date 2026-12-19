@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tebak Angka</title>
+    <link rel="stylesheet" href="tebak_angka.css" />
+  </head>
+  <body>
+    <main class="game-card">
+      <header>
+        <p class="eyebrow">Permainan Angka</p>
+        <h1>Tebak Angka</h1>
+        <p class="subtitle">Angka rahasia berada di antara 1 dan 100.</p>
+      </header>
+
+      <section class="status" aria-label="Status percobaan">
+        <div>
+          <span>Percobaan</span>
+          <strong id="attempts">0 / 10</strong>
+        </div>
+        <div class="attempt-dots" id="attempt-dots" aria-hidden="true"></div>
+      </section>
+
+      <form id="guess-form" autocomplete="off">
+        <label for="guess">Masukkan tebakan Anda</label>
+        <div class="input-row">
+          <input id="guess" name="guess" type="text" inputmode="numeric" placeholder="1-100" />
+          <button id="guess-button" type="submit">Tebak</button>
+        </div>
+      </form>
+
+      <section class="result" aria-live="polite">
+        <div id="hint" class="hint">Mulai tebak angkanya!</div>
+      </section>
+
+      <section class="history">
+        <h2>Riwayat Tebakan</h2>
+        <ol id="history-list"></ol>
+      </section>
+
+      <button id="restart-button" class="restart" type="button" hidden>Main Lagi</button>
+      <a class="game-link" href="index.html">Kembali ke RPG Mini</a>
+    </main>
+
+    <script src="tebak_angka.js"></script>
+  </body>
+</html>

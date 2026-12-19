@@ -127,6 +127,7 @@ const ui = {
   setupError: document.querySelector("#setup-error"),
   pairCount: document.querySelector("#pair-count"),
   start: document.querySelector("#start-button"),
+  soundToggle: document.querySelector("#sound-toggle"),
   roleProgress: document.querySelector("#role-progress"),
   rolePlayer: document.querySelector("#role-player"),
   revealWord: document.querySelector("#reveal-word-button"),
@@ -164,26 +165,31 @@ const game = {
 };
 
 let soundContext;
+let soundEnabled = true;
 
 const soundPatterns = {
   elimination: [
-    [170, 0.12, "triangle", 0, 0.055],
-    [92, 0.2, "sawtooth", 0.07, 0.04],
+    [170, 0.14, "triangle", 0, 0.14],
+    [82, 0.26, "sawtooth", 0.08, 0.11],
   ],
   civilianWin: [
-    [523, 0.14, "triangle", 0, 0.045],
-    [659, 0.14, "triangle", 0.12, 0.045],
-    [784, 0.24, "triangle", 0.24, 0.05],
+    [523, 0.18, "triangle", 0, 0.12],
+    [659, 0.18, "triangle", 0.15, 0.12],
+    [784, 0.34, "triangle", 0.3, 0.14],
   ],
   undercoverWin: [
-    [392, 0.16, "square", 0, 0.035],
-    [330, 0.16, "square", 0.14, 0.035],
-    [262, 0.28, "sawtooth", 0.28, 0.04],
+    [392, 0.2, "square", 0, 0.1],
+    [330, 0.2, "square", 0.17, 0.1],
+    [262, 0.38, "sawtooth", 0.34, 0.12],
   ],
   mrWhiteWin: [
-    [440, 0.12, "sine", 0, 0.04],
-    [660, 0.12, "sine", 0.11, 0.04],
-    [880, 0.25, "sine", 0.22, 0.045],
+    [440, 0.16, "sine", 0, 0.11],
+    [660, 0.16, "sine", 0.14, 0.11],
+    [880, 0.32, "sine", 0.28, 0.13],
+  ],
+  soundOn: [
+    [660, 0.12, "triangle", 0, 0.1],
+    [880, 0.22, "triangle", 0.12, 0.12],
   ],
 };
 
@@ -250,6 +256,7 @@ function startGame() {
   game.round = 1;
   game.roleIndex = 0;
   ui.setupError.hidden = true;
+  if (soundEnabled) resumeAudio();
   showScreen("role-screen");
   renderRolePass();
 }
@@ -423,28 +430,75 @@ function finishGame(winner) {
   }[winner]);
 }
 
-function playSound(patternName) {
+function getAudioContext() {
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContextClass) return;
+  if (!AudioContextClass) {
+    ui.soundToggle.disabled = true;
+    ui.soundToggle.textContent = "🔇 Audio tidak didukung";
+    return null;
+  }
   if (!soundContext) soundContext = new AudioContextClass();
-  if (soundContext.state === "suspended") soundContext.resume();
+  return soundContext;
+}
 
-  const startTime = soundContext.currentTime + 0.02;
+async function resumeAudio() {
+  const context = getAudioContext();
+  if (!context || context.state !== "suspended") return;
+  try {
+    await context.resume();
+  } catch (error) {
+    console.error("Browser gagal mengaktifkan audio game.", error);
+  }
+}
+
+async function playSound(patternName) {
+  if (!soundEnabled) return;
+  const context = getAudioContext();
+  if (!context) return;
+  if (context.state === "suspended") {
+    try {
+      await context.resume();
+    } catch (error) {
+      console.error("Browser gagal memutar efek suara.", error);
+      return;
+    }
+  }
+  if (context.state !== "running") {
+    console.error(`Audio game tidak berjalan (status: ${context.state}).`);
+    return;
+  }
+
+  const startTime = context.currentTime + 0.04;
   soundPatterns[patternName].forEach(([frequency, duration, wave, delay, volume]) => {
-    const oscillator = soundContext.createOscillator();
-    const gain = soundContext.createGain();
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
     const noteStart = startTime + delay;
     oscillator.type = wave;
     oscillator.frequency.setValueAtTime(frequency, noteStart);
     gain.gain.setValueAtTime(0.0001, noteStart);
-    gain.gain.linearRampToValueAtTime(volume, noteStart + 0.015);
+    gain.gain.linearRampToValueAtTime(volume, noteStart + 0.025);
     gain.gain.exponentialRampToValueAtTime(0.0001, noteStart + duration);
     oscillator.connect(gain);
-    gain.connect(soundContext.destination);
+    gain.connect(context.destination);
     oscillator.start(noteStart);
     oscillator.stop(noteStart + duration);
   });
 }
+
+ui.soundToggle.addEventListener("click", async () => {
+  soundEnabled = !soundEnabled;
+  ui.soundToggle.setAttribute("aria-pressed", String(soundEnabled));
+  ui.soundToggle.textContent = soundEnabled ? "🔊 Efek Suara: ON" : "🔇 Efek Suara: OFF";
+  if (soundEnabled) {
+    await playSound("soundOn");
+  } else if (soundContext && soundContext.state === "running") {
+    try {
+      await soundContext.suspend();
+    } catch (error) {
+      console.error("Browser gagal mematikan audio game.", error);
+    }
+  }
+});
 
 function nextRound() {
   game.round += 1;

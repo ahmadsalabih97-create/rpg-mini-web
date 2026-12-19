@@ -13,6 +13,8 @@ const log = document.querySelector("#log");
 const attackButton = document.querySelector("#attack-button");
 const healButton = document.querySelector("#heal-button");
 const restartButton = document.querySelector("#restart-button");
+const playerFighter = document.querySelector("#player-fighter");
+const monsterFighter = document.querySelector("#monster-fighter");
 
 function randomBetween(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -63,7 +65,23 @@ function monsterAttack() {
 
   const damage = randomBetween(3, 12);
   playerHp -= damage;
+  monsterFighter.classList.add("monster-attacking");
+  playerFighter.classList.add("hit");
+  showDamage(playerFighter, `-${damage} HP`);
   addLog(`Monster menyerang dan memberikan ${damage} damage.`);
+  window.setTimeout(() => {
+    monsterFighter.classList.remove("monster-attacking");
+    playerFighter.classList.remove("hit");
+  }, 420);
+}
+
+function showDamage(fighter, text) {
+  const pop = document.createElement("span");
+  pop.className = "damage-pop";
+  pop.textContent = text;
+  pop.style.top = "38px";
+  fighter.append(pop);
+  window.setTimeout(() => pop.remove(), 650);
 }
 
 attackButton.addEventListener("click", () => {
@@ -71,7 +89,14 @@ attackButton.addEventListener("click", () => {
 
   const damage = randomBetween(5, 15);
   monsterHp -= damage;
+  playerFighter.classList.add("attacking");
+  monsterFighter.classList.add("hit");
+  showDamage(monsterFighter, `-${damage} HP`);
   addLog(`Kamu menyerang monster dan memberikan ${damage} damage.`);
+  window.setTimeout(() => {
+    playerFighter.classList.remove("attacking");
+    monsterFighter.classList.remove("hit");
+  }, 420);
 
   if (monsterHp > 0) {
     monsterAttack();
@@ -86,7 +111,10 @@ healButton.addEventListener("click", () => {
   const previousHp = playerHp;
   playerHp = Math.min(playerHp + healAmount, MAX_PLAYER_HP);
   const healed = playerHp - previousHp;
+  playerFighter.classList.add("healing");
+  if (healed > 0) showDamage(playerFighter, `+${healed} HP`);
   addLog(`Kamu sembuh ${healed} HP.`);
+  window.setTimeout(() => playerFighter.classList.remove("healing"), 520);
 
   if (playerHp > 0) {
     monsterAttack();

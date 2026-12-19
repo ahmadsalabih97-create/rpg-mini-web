@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>RPG Mini</title>
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=pixel" />
   </head>
   <body>
     <main class="game">
@@ -14,16 +14,24 @@
       </header>
 
       <section class="arena" aria-label="Arena pertarungan">
-        <article class="fighter player">
+        <article class="fighter player" id="player-fighter">
           <div class="avatar player-avatar" aria-hidden="true">
-            <svg viewBox="0 0 80 80" role="img">
-              <path d="M40 8 57 18l10 18-7 24H20l-7-24 10-18z" fill="#3f8f62"/>
-              <path d="M26 33c0-10 6-18 14-18s14 8 14 18v6H26z" fill="#f1c27d"/>
-              <path d="M24 30c1-15 9-22 16-22 9 0 16 9 16 22-7-5-12-8-16-8s-9 3-16 8z" fill="#25372d"/>
-              <path d="M26 36h28l5 20H21z" fill="#d9aa57"/>
-              <path d="M40 39l9 9-9 9-9-9z" fill="#f8f1cf"/>
-              <circle cx="33" cy="35" r="2" fill="#25372d"/>
-              <circle cx="47" cy="35" r="2" fill="#25372d"/>
+            <svg viewBox="0 0 80 80" role="img" shape-rendering="crispEdges">
+              <rect x="24" y="12" width="32" height="8" fill="#25372d"/>
+              <rect x="16" y="20" width="48" height="8" fill="#25372d"/>
+              <rect x="20" y="28" width="40" height="24" fill="#f1c27d"/>
+              <rect x="20" y="28" width="40" height="8" fill="#25372d"/>
+              <rect x="28" y="36" width="8" height="8" fill="#25372d"/>
+              <rect x="44" y="36" width="8" height="8" fill="#25372d"/>
+              <rect x="32" y="44" width="16" height="4" fill="#a96f48"/>
+              <rect x="24" y="52" width="32" height="20" fill="#3f8f62"/>
+              <rect x="32" y="52" width="16" height="8" fill="#d9aa57"/>
+              <rect x="12" y="56" width="12" height="16" fill="#f1c27d"/>
+              <rect x="56" y="56" width="12" height="16" fill="#f1c27d"/>
+              <rect x="24" y="72" width="12" height="8" fill="#25372d"/>
+              <rect x="44" y="72" width="12" height="8" fill="#25372d"/>
+              <rect x="4" y="48" width="8" height="24" fill="#c5a86a"/>
+              <rect x="68" y="48" width="8" height="24" fill="#c5a86a"/>
             </svg>
           </div>
           <h2>Pahlawan</h2>
@@ -38,17 +46,22 @@
 
         <div class="versus" aria-hidden="true">VS</div>
 
-        <article class="fighter monster">
+        <article class="fighter monster" id="monster-fighter">
           <div class="avatar monster-avatar" aria-hidden="true">
-            <svg viewBox="0 0 80 80" role="img">
-              <path d="M18 25 10 12l18 7 12-10 12 10 18-7-8 13 7 18-11 18H22L11 43z" fill="#8f3f38"/>
-              <path d="M22 29h36v24l-8 10H30l-8-10z" fill="#c85c50"/>
-              <path d="m25 42 10-5-7 11zm30 0-10-5 7 11z" fill="#ffd166"/>
-              <circle cx="31" cy="38" r="3" fill="#30231f"/>
-              <circle cx="49" cy="38" r="3" fill="#30231f"/>
-              <path d="M32 52h16l-3 7h-10z" fill="#f4dfc4"/>
-              <path d="m24 63 7 9 9-9 9 9 7-9z" fill="#6d302c"/>
-              <path d="M34 58h12v4H34z" fill="#30231f"/>
+            <svg viewBox="0 0 80 80" role="img" shape-rendering="crispEdges">
+              <rect x="8" y="12" width="12" height="20" fill="#6d302c"/>
+              <rect x="60" y="12" width="12" height="20" fill="#6d302c"/>
+              <rect x="20" y="20" width="40" height="8" fill="#8f3f38"/>
+              <rect x="16" y="28" width="48" height="28" fill="#c85c50"/>
+              <rect x="24" y="36" width="12" height="8" fill="#ffd166"/>
+              <rect x="44" y="36" width="12" height="8" fill="#ffd166"/>
+              <rect x="28" y="36" width="8" height="8" fill="#30231f"/>
+              <rect x="48" y="36" width="4" height="8" fill="#30231f"/>
+              <rect x="32" y="48" width="16" height="8" fill="#30231f"/>
+              <rect x="28" y="56" width="24" height="16" fill="#8f3f38"/>
+              <rect x="20" y="64" width="8" height="16" fill="#30231f"/>
+              <rect x="52" y="64" width="8" height="16" fill="#30231f"/>
+              <rect x="36" y="48" width="8" height="8" fill="#f4dfc4"/>
             </svg>
           </div>
           <h2>Monster</h2>
@@ -86,6 +99,6 @@
       <a class="game-link" href="tebak_angka.html">Mainkan Tebak Angka</a>
     </main>
 
-    <script src="script.js?v=50"></script>
+    <script src="script.js?v=pixel"></script>
   </body>
 </html>

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101b1a" />
+    <title>Undercover — Tebak Kata</title>
+    <link rel="stylesheet" href="undercover.css?v=1" />
+  </head>
+  <body>
+    <main class="game-shell">
+      <a class="back-link" href="index.html">← Kembali ke Hutan Pixel</a>
+      <header class="game-header">
+        <p class="eyebrow">GAME SOSIAL · TEBAK KATA</p>
+        <h1>UNDERCOVER</h1>
+        <p class="subtitle">Siapa yang punya kata berbeda? Kasih clue, baca gerak-gerik, lalu voting!</p>
+      </header>
+
+      <section id="setup-screen" class="game-panel">
+        <div class="section-heading">
+          <span class="step-tag">PERSIAPAN</span>
+          <h2>Atur permainan</h2>
+          <p>Main bareng langsung di satu perangkat. Jaga layar saat melihat kata rahasia!</p>
+        </div>
+        <div class="setup-grid">
+          <label class="field">
+            <span>Jumlah pemain</span>
+            <input id="player-count" type="number" min="3" max="12" value="5" />
+            <small>3–12 pemain</small>
+          </label>
+          <label class="field">
+            <span>Jumlah Undercover</span>
+            <select id="undercover-count">
+              <option value="1">1 Undercover</option>
+              <option value="2">2 Undercover</option>
+            </select>
+            <small>Mereka mendapat kata yang sama</small>
+          </label>
+          <label class="field name-field">
+            <span>Nama pemain <em>(opsional)</em></span>
+            <input id="player-names" type="text" placeholder="Contoh: Ayu, Bima, Caca" autocomplete="off" />
+            <small>Pisahkan nama dengan koma; sisanya otomatis</small>
+          </label>
+        </div>
+        <label class="toggle-field">
+          <input id="include-mr-white" type="checkbox" />
+          <span class="toggle-mark" aria-hidden="true"></span>
+          <span><strong>Tambahkan Mr. White</strong><small>Ia tidak mendapat kata dan bisa menang dengan menebak kata warga.</small></span>
+        </label>
+        <p id="setup-error" class="error-message" role="alert" hidden></p>
+        <div class="setup-footer">
+          <p><strong id="pair-count">0</strong> pasangan kata siap dimainkan · kata dipilih acak.</p>
+          <button id="start-button" class="primary-button" type="button">Mulai Permainan <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="rules-note">
+          <strong>Cara main</strong>
+          <span>1. Buka kata secara rahasia, oper perangkat.</span>
+          <span>2. Semua pemain memberi clue satu per satu.</span>
+          <span>3. Voting pemain paling mencurigakan. Warga menang jika semua penyusup tersingkir.</span>
+        </div>
+      </section>
+
+      <section id="role-screen" class="game-panel play-panel" hidden>
+        <div class="section-heading">
+          <span id="role-progress" class="step-tag">KATA RAHASIA</span>
+          <h2>Oper perangkatnya</h2>
+          <p id="role-instruction">Jangan intip kata pemain lain!</p>
+        </div>
+        <div class="private-card">
+          <span class="private-label">GILIRAN</span>
+          <h3 id="role-player">Pemain 1</h3>
+          <p id="role-hint">Pastikan hanya pemain ini yang melihat layar.</p>
+          <button id="reveal-word-button" class="primary-button" type="button">Lihat Peran & Kata</button>
+          <div id="secret-card" class="secret-card" hidden>
+            <span id="role-badge" class="role-badge">WARGA</span>
+            <p id="secret-word" class="secret-word"></p>
+            <p id="secret-note" class="secret-note"></p>
+            <button id="hide-word-button" class="secondary-button" type="button">Tutup & Serahkan ke Pemain Berikutnya</button>
+          </div>
+        </div>
+        <div class="privacy-note">Layar kata akan tertutup sebelum giliran pemain selanjutnya.</div>
+      </section>
+
+      <section id="clue-screen" class="game-panel play-panel" hidden>
+        <div class="section-heading">
+          <span id="round-clue-tag" class="step-tag">RONDE 1</span>
+          <h2>Waktunya kasih clue</h2>
+          <p>Jelaskan kata kalian dengan singkat tanpa menyebut kata aslinya.</p>
+        </div>
+        <div class="turn-card">
+          <span class="private-label">YANG MEMBERI CLUE</span>
+          <h3 id="clue-player">Pemain 1</h3>
+          <p id="clue-progress">Pemain 1 dari 5</p>
+        </div>
+        <div class="action-row">
+          <p class="soft-note">Sebut clue secara lisan, lalu oper perangkat ke pemain berikutnya.</p>
+          <button id="next-clue-button" class="primary-button" type="button">Clue sudah →</button>
+        </div>
+      </section>
+
+      <section id="vote-screen" class="game-panel play-panel" hidden>
+        <div class="section-heading">
+          <span id="round-vote-tag" class="step-tag">RONDE 1 · VOTING</span>
+          <h2>Siapa yang mencurigakan?</h2>
+          <p>Setiap pemain memilih diam-diam. Suara tidak terlihat sampai semua selesai.</p>
+        </div>
+        <div class="turn-card vote-card">
+          <span class="private-label">GILIRAN MEMILIH</span>
+          <h3 id="voter-name">Pemain 1</h3>
+          <label for="vote-target" class="field-label">Pilih satu pemain lain</label>
+          <select id="vote-target"></select>
+          <button id="submit-vote-button" class="primary-button" type="button">Kunci Suara Rahasia</button>
+        </div>
+        <p id="vote-progress" class="privacy-note"></p>
+      </section>
+
+      <section id="result-screen" class="game-panel play-panel" hidden>
+        <div class="section-heading">
+          <span class="step-tag">HASIL VOTING</span>
+          <h2 id="result-title">Suara terbanyak</h2>
+          <p id="result-summary"></p>
+        </div>
+        <div id="elimination-card" class="turn-card">
+          <span class="private-label">YANG TERSINGKIR</span>
+          <h3 id="eliminated-player">Pemain 1</h3>
+          <p id="eliminated-role"></p>
+        </div>
+        <div id="mr-white-guess" class="guess-card" hidden>
+          <label for="guess-input">Mr. White, tebak kata warga untuk mencuri kemenangan.</label>
+          <div class="guess-row">
+            <input id="guess-input" type="text" autocomplete="off" placeholder="Tulis tebakanmu..." />
+            <button id="guess-button" class="primary-button" type="button">Tebak</button>
+          </div>
+          <p id="guess-feedback" role="status"></p>
+        </div>
+        <div class="result-footer">
+          <div id="vote-tally" class="vote-tally"></div>
+          <button id="next-round-button" class="primary-button" type="button">Lanjut ke Ronde Berikutnya →</button>
+        </div>
+      </section>
+
+      <section id="end-screen" class="game-panel play-panel end-panel" hidden>
+        <span id="winner-icon" class="winner-icon" aria-hidden="true">🏆</span>
+        <span class="step-tag">PERMAINAN SELESAI</span>
+        <h2 id="winner-title">Warga Menang!</h2>
+        <p id="winner-summary" class="winner-summary"></p>
+        <div class="word-reveal">
+          <div><span>KATA WARGA</span><strong id="final-civilian-word"></strong></div>
+          <div><span>KATA UNDERCOVER</span><strong id="final-undercover-word"></strong></div>
+        </div>
+        <div id="final-players" class="final-players"></div>
+        <button id="play-again-button" class="primary-button" type="button">Main Lagi</button>
+      </section>
+    </main>
+    <script src="undercover.js?v=1"></script>
+  </body>
+</html>

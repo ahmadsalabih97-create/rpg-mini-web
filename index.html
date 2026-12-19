@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>RPG Mini: Hutan Pixel</title>
-    <link rel="stylesheet" href="styles.css?v=explore3" />
+    <link rel="stylesheet" href="styles.css?v=progression1" />
   </head>
   <body>
     <main class="game-shell">
@@ -12,11 +12,12 @@
         <div>
           <p class="eyebrow">Petualangan 8-bit</p>
           <h1>Hutan Pixel</h1>
-          <p class="subtitle">Jelajahi hutan, kumpulkan kristal, dan kalahkan penjaga.</p>
+          <p class="subtitle">Jelajahi area, buru monster, kumpulkan loot, dan perkuat senjatamu.</p>
         </div>
-        <button id="sound-button" class="sound-toggle" type="button" aria-pressed="false">
-          🔇 Nyalakan musik
-        </button>
+        <div class="header-actions">
+          <button id="map-button" class="sound-toggle" type="button" aria-haspopup="dialog">🗺️ Buka Peta</button>
+          <button id="sound-button" class="sound-toggle" type="button" aria-pressed="false">🔇 Nyalakan musik</button>
+        </div>
       </header>
 
       <div class="play-layout">
@@ -30,11 +31,15 @@
             <span>Sentuh item untuk mengambil</span>
             <span>Tabrak monster untuk bertarung</span>
           </div>
-          <div class="dpad" aria-label="Kontrol gerak">
-            <button type="button" data-move="up" aria-label="Jalan ke atas">▲</button>
-            <button type="button" data-move="left" aria-label="Jalan ke kiri">◀</button>
-            <button type="button" data-move="down" aria-label="Jalan ke bawah">▼</button>
-            <button type="button" data-move="right" aria-label="Jalan ke kanan">▶</button>
+          <div id="joystick" class="joystick" role="application" aria-label="Joystick analog. Seret ke arah untuk berjalan.">
+            <div class="joystick-base">
+              <span class="joystick-direction direction-up">▲</span>
+              <span class="joystick-direction direction-right">▶</span>
+              <span class="joystick-direction direction-down">▼</span>
+              <span class="joystick-direction direction-left">◀</span>
+              <div id="joystick-knob" class="joystick-knob"></div>
+            </div>
+            <span class="joystick-help">Seret analog untuk bergerak</span>
           </div>
         </section>
 
@@ -43,9 +48,22 @@
             <div class="card-title"><span>PAHLAWAN</span><strong>LV. <span id="level">1</span></strong></div>
             <div class="stat-line"><span>HP</span><strong id="player-hp">50 / 50</strong></div>
             <div class="meter"><div id="player-health" class="meter-fill health-fill"></div></div>
+            <div class="stat-line"><span>PENGALAMAN</span><strong id="experience-text">0 / 60 XP</strong></div>
+            <div class="meter"><div id="experience-bar" class="meter-fill experience-fill"></div></div>
+            <div class="stat-line"><span>EMAS</span><strong id="gold-count">0</strong></div>
             <div class="stat-line energy-line"><span>ENERGI</span><strong id="energy-text">2 / 4</strong></div>
             <div id="energy-bar" class="energy-bar" aria-label="Energi"></div>
             <div class="stat-line"><span>RAMUAN</span><strong id="potion-count">1</strong></div>
+          </section>
+
+          <section class="hud-card equipment-card">
+            <h2>PERLENGKAPAN</h2>
+            <p id="weapon-summary">Pedang Kayu · ATK +0</p>
+            <label for="weapon-select">Senjata</label>
+            <select id="weapon-select" aria-label="Pilih senjata"></select>
+            <button id="weapon-action" class="equipment-action" type="button">Pakai Senjata</button>
+            <button id="upgrade-button" class="equipment-action upgrade-action" type="button">Upgrade Senjata</button>
+            <p id="upgrade-cost" class="upgrade-cost"></p>
           </section>
 
           <section class="hud-card quest-card">
@@ -62,9 +80,33 @@
 
           <button id="restart-button" class="restart" type="button" hidden>Mulai Petualangan Lagi</button>
           <a class="game-link" href="tebak_angka.html">Mainkan Tebak Angka</a>
+          <a class="game-link" href="undercover.html">Mainkan Undercover</a>
         </aside>
       </div>
     </main>
+    <section id="map-screen" class="map-screen" role="dialog" aria-modal="true" aria-labelledby="map-title" hidden>
+      <div class="map-screen-shell">
+        <header class="map-header">
+          <div>
+            <p class="eyebrow">PETA PETUALANGAN</p>
+            <h2 id="map-title">Pilih Area</h2>
+            <p>Area baru terbuka saat levelmu cukup. Monster akan muncul lagi untuk diburu.</p>
+          </div>
+          <button id="close-map" class="sound-toggle" type="button">Tutup Peta</button>
+        </header>
+        <div class="area-list">
+          <button class="area-card" data-zone="forest" type="button">
+            <strong>🌲 Hutan Hijau</strong><span>Level 1 · Kristal dan penjaga hutan</span><small>Area awal</small>
+          </button>
+          <button class="area-card" data-zone="cave" type="button">
+            <strong>💎 Gua Kristal</strong><span>Level 3 · Monster lebih kuat, hadiah lebih besar</span><small>Terbuka di level 3</small>
+          </button>
+          <button class="area-card" data-zone="ruins" type="button">
+            <strong>🏛️ Reruntuhan Kuno</strong><span>Level 5 · Musuh tangguh dan emas melimpah</span><small>Terbuka di level 5</small>
+          </button>
+        </div>
+      </div>
+    </section>
     <section id="battle-screen" class="battle-screen" role="dialog" aria-modal="true" aria-labelledby="battle-title" hidden>
       <div class="battle-screen-shell">
         <header class="battle-header">
@@ -103,6 +145,6 @@
         </div>
       </div>
     </section>
-    <script src="script.js?v=explore3"></script>
+    <script src="script.js?v=progression1"></script>
   </body>
 </html>

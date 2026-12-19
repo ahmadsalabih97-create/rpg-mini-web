@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RPG Mini</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="game">
+      <header>
+        <p class="eyebrow">Petualangan Aby</p>
+        <h1>RPG Mini</h1>
+      </header>
+
+      <section class="arena" aria-label="Arena pertarungan">
+        <article class="fighter player">
+          <div class="avatar player-avatar" aria-hidden="true">
+            <svg viewBox="0 0 80 80" role="img">
+              <path d="M40 8 57 18l10 18-7 24H20l-7-24 10-18z" fill="#3f8f62"/>
+              <path d="M26 33c0-10 6-18 14-18s14 8 14 18v6H26z" fill="#f1c27d"/>
+              <path d="M24 30c1-15 9-22 16-22 9 0 16 9 16 22-7-5-12-8-16-8s-9 3-16 8z" fill="#25372d"/>
+              <path d="M26 36h28l5 20H21z" fill="#d9aa57"/>
+              <path d="M40 39l9 9-9 9-9-9z" fill="#f8f1cf"/>
+              <circle cx="33" cy="35" r="2" fill="#25372d"/>
+              <circle cx="47" cy="35" r="2" fill="#25372d"/>
+            </svg>
+          </div>
+          <h2>Pahlawan</h2>
+          <div class="hp-row">
+            <span>HP</span>
+            <strong id="player-hp">10 / 10</strong>
+          </div>
+          <div class="health-bar" aria-label="HP pahlawan">
+            <div id="player-health" class="health-fill"></div>
+          </div>
+        </article>
+
+        <div class="versus" aria-hidden="true">VS</div>
+
+        <article class="fighter monster">
+          <div class="avatar monster-avatar" aria-hidden="true">
+            <svg viewBox="0 0 80 80" role="img">
+              <path d="M18 25 10 12l18 7 12-10 12 10 18-7-8 13 7 18-11 18H22L11 43z" fill="#8f3f38"/>
+              <path d="M22 29h36v24l-8 10H30l-8-10z" fill="#c85c50"/>
+              <path d="m25 42 10-5-7 11zm30 0-10-5 7 11z" fill="#ffd166"/>
+              <circle cx="31" cy="38" r="3" fill="#30231f"/>
+              <circle cx="49" cy="38" r="3" fill="#30231f"/>
+              <path d="M32 52h16l-3 7h-10z" fill="#f4dfc4"/>
+              <path d="m24 63 7 9 9-9 9 9 7-9z" fill="#6d302c"/>
+              <path d="M34 58h12v4H34z" fill="#30231f"/>
+            </svg>
+          </div>
+          <h2>Monster</h2>
+          <div class="hp-row">
+            <span>HP</span>
+            <strong id="monster-hp">100 / 100</strong>
+          </div>
+          <div class="health-bar" aria-label="HP monster">
+            <div id="monster-health" class="health-fill"></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="controls" aria-label="Kontrol permainan">
+        <button id="attack-button" class="action attack" type="button">
+          <span>Serang</span>
+          <small>Damage acak</small>
+        </button>
+        <button id="heal-button" class="action heal" type="button">
+          <span>Sembuh</span>
+          <small>+10 sampai +20 HP</small>
+        </button>
+      </section>
+
+      <section class="battle-log">
+        <h2>Catatan Pertempuran</h2>
+        <div id="log" class="log" role="log" aria-live="polite">
+          <p>Monster muncul! Pilih aksimu.</p>
+        </div>
+      </section>
+
+      <button id="restart-button" class="restart" type="button" hidden>
+        Main Lagi
+      </button>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>

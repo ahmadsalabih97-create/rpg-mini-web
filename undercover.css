@@ -149,7 +149,6 @@ h1 {
 
 .field input,
 .field select,
-.vote-card select,
 .guess-row input {
   width: 100%;
   min-height: 42px;
@@ -164,7 +163,6 @@ h1 {
 
 .field input:focus,
 .field select:focus,
-.vote-card select:focus,
 .guess-row input:focus {
   border-color: var(--purple);
 }
@@ -414,21 +412,36 @@ h1 {
   margin-top: 16px;
 }
 
-.vote-card {
-  max-width: 430px;
+.elimination-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  max-width: 570px;
+  margin: 0 auto;
 }
 
-.field-label {
-  display: block;
-  margin: 15px 0 7px;
-  color: var(--muted);
-  font-size: 0.65rem;
-  text-align: left;
+.elimination-button {
+  min-height: 60px;
+  padding: 10px;
+  border: 2px solid #8e6578;
+  color: #fff0ec;
+  background: #482d3c;
+  box-shadow: 3px 3px 0 #0b0d13;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 900;
 }
 
-.vote-card .primary-button {
-  width: 100%;
-  margin-top: 12px;
+.elimination-button:hover {
+  border-color: var(--pink);
+  background: #684057;
+  transform: translateY(-1px);
+}
+
+.elimination-button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
 }
 
 .guess-card {
@@ -463,17 +476,6 @@ h1 {
 .result-footer {
   align-items: flex-end;
   margin-top: 18px;
-}
-
-.vote-tally {
-  display: grid;
-  gap: 5px;
-  color: var(--muted);
-  font-size: 0.61rem;
-}
-
-.vote-tally strong {
-  color: var(--ink);
 }
 
 .end-panel {

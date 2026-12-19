@@ -117,7 +117,7 @@ const WORD_PAIRS = [
   { category: "Transportasi", civilian: "Mobil balap", undercover: "Go-kart" },
 ];
 
-const screens = ["setup-screen", "role-screen", "clue-screen", "vote-screen", "result-screen", "end-screen"]
+const screens = ["setup-screen", "role-screen", "clue-screen", "elimination-screen", "result-screen", "end-screen"]
   .map((id) => document.querySelector(`#${id}`));
 const ui = {
   playerCount: document.querySelector("#player-count"),
@@ -139,17 +139,13 @@ const ui = {
   cluePlayer: document.querySelector("#clue-player"),
   clueProgress: document.querySelector("#clue-progress"),
   nextClue: document.querySelector("#next-clue-button"),
-  roundVoteTag: document.querySelector("#round-vote-tag"),
-  voterName: document.querySelector("#voter-name"),
-  voteTarget: document.querySelector("#vote-target"),
-  voteProgress: document.querySelector("#vote-progress"),
-  submitVote: document.querySelector("#submit-vote-button"),
+  roundEliminationTag: document.querySelector("#round-elimination-tag"),
+  eliminationList: document.querySelector("#elimination-list"),
   resultTitle: document.querySelector("#result-title"),
   resultSummary: document.querySelector("#result-summary"),
   eliminationCard: document.querySelector("#elimination-card"),
   eliminatedPlayer: document.querySelector("#eliminated-player"),
   eliminatedRole: document.querySelector("#eliminated-role"),
-  voteTally: document.querySelector("#vote-tally"),
   nextRound: document.querySelector("#next-round-button"),
   guessPanel: document.querySelector("#mr-white-guess"),
   guessInput: document.querySelector("#guess-input"),
@@ -171,9 +167,6 @@ const game = {
   roleIndex: 0,
   clueOrder: [],
   clueIndex: 0,
-  voteOrder: [],
-  voteIndex: 0,
-  votes: [],
   eliminatedMrWhite: null,
 };
 
@@ -241,9 +234,6 @@ function startGame() {
   game.roleIndex = 0;
   game.clueOrder = [];
   game.clueIndex = 0;
-  game.voteOrder = [];
-  game.voteIndex = 0;
-  game.votes = [];
   game.eliminatedMrWhite = null;
   ui.setupError.hidden = true;
   showScreen("role-screen");
@@ -324,99 +314,44 @@ function renderClueTurn() {
   ui.cluePlayer.textContent = player.name;
   ui.clueProgress.textContent = `Pemain ${game.clueIndex + 1} dari ${game.clueOrder.length}`;
   ui.nextClue.textContent = game.clueIndex === game.clueOrder.length - 1
-    ? "Semua sudah kasih clue · Voting →"
+    ? "Semua sudah kasih clue · Sesi eliminasi →"
     : "Clue sudah · Pemain berikutnya →";
 }
 
 function nextClue() {
   game.clueIndex += 1;
   if (game.clueIndex >= game.clueOrder.length) {
-    startVoting();
+    startElimination();
     return;
   }
   renderClueTurn();
 }
 
-function startVoting() {
-  game.voteOrder = rotatePlayers(getAlivePlayers(), game.round);
-  game.voteIndex = 0;
-  game.votes = [];
-  showScreen("vote-screen");
-  renderVoteTurn();
-}
-
-function renderVoteTurn() {
-  const voter = game.voteOrder[game.voteIndex];
-  ui.roundVoteTag.textContent = `RONDE ${game.round} · VOTING`;
-  ui.voterName.textContent = voter.name;
-  ui.voteProgress.textContent = `Suara ${game.voteIndex + 1} dari ${game.voteOrder.length} · Oper perangkat setelah mengunci pilihan.`;
-  ui.voteTarget.replaceChildren();
-  game.players
-    .filter((player) => player.alive && player.id !== voter.id)
-    .forEach((player) => {
-      const option = document.createElement("option");
-      option.value = player.id;
-      option.textContent = player.name;
-      ui.voteTarget.append(option);
-    });
-  ui.submitVote.disabled = ui.voteTarget.options.length === 0;
-}
-
-function submitVote() {
-  const voter = game.voteOrder[game.voteIndex];
-  const targetId = ui.voteTarget.value;
-  if (!targetId) return;
-  game.votes.push({ voterId: voter.id, targetId });
-  game.voteIndex += 1;
-  if (game.voteIndex >= game.voteOrder.length) {
-    resolveVotes();
-    return;
-  }
-  renderVoteTurn();
-}
-
-function getVoteCounts() {
-  const counts = new Map();
-  game.votes.forEach(({ targetId }) => counts.set(targetId, (counts.get(targetId) || 0) + 1));
-  return counts;
-}
-
-function renderVoteTally(counts) {
-  ui.voteTally.replaceChildren();
-  game.players.filter((player) => counts.has(player.id)).forEach((player) => {
-    const line = document.createElement("span");
-    const name = document.createElement("strong");
-    name.textContent = player.name;
-    line.append(name, ` — ${counts.get(player.id)} suara`);
-    ui.voteTally.append(line);
+function startElimination() {
+  ui.roundEliminationTag.textContent = `RONDE ${game.round} · SESI ELIMINASI`;
+  ui.eliminationList.replaceChildren();
+  getAlivePlayers().forEach((player) => {
+    const button = document.createElement("button");
+    button.className = "elimination-button";
+    button.type = "button";
+    button.textContent = `Pilih ${player.name}`;
+    button.setAttribute("aria-label", `Eliminasi ${player.name}`);
+    button.addEventListener("click", () => eliminatePlayer(player.id));
+    ui.eliminationList.append(button);
   });
+  showScreen("elimination-screen");
 }
 
-function resolveVotes() {
-  const counts = getVoteCounts();
-  const highestCount = Math.max(...counts.values());
-  let leaders = [...counts.entries()].filter(([, count]) => count === highestCount);
-  renderVoteTally(counts);
-  ui.guessPanel.hidden = true;
-  ui.nextRound.hidden = false;
-  if (leaders.length > 1 && getAlivePlayers().length === 2) {
-    leaders = [leaders[Math.floor(Math.random() * leaders.length)]];
-  }
-  ui.eliminationCard.hidden = leaders.length !== 1;
-  if (leaders.length !== 1) {
-    ui.resultTitle.textContent = "Suara seri!";
-    ui.resultSummary.textContent = "Tidak ada yang tersingkir kali ini. Kasih clue lagi dan perhatikan baik-baik.";
-    showScreen("result-screen");
-    const winner = getWinner();
-    if (winner) finishGame(winner);
-    return;
-  }
-
-  const eliminated = game.players.find((player) => player.id === leaders[0][0]);
+function eliminatePlayer(playerId) {
+  const eliminated = game.players.find((player) => player.id === playerId);
+  if (!eliminated || !eliminated.alive) return;
   eliminated.alive = false;
   ui.eliminatedPlayer.textContent = eliminated.name;
   ui.resultTitle.textContent = "Pemain tersingkir";
-  ui.resultSummary.textContent = `${eliminated.name} mendapat suara terbanyak dengan ${highestCount} suara.`;
+  ui.resultSummary.textContent = `${eliminated.name} dipilih untuk dieliminasi setelah voting langsung.`;
+  ui.guessPanel.hidden = true;
+  ui.nextRound.hidden = false;
+  ui.eliminationCard.hidden = false;
   if (eliminated.role === "mr-white") {
     game.eliminatedMrWhite = eliminated;
     ui.eliminatedRole.textContent = "Perannya belum dibuka. Mr. White masih punya satu kesempatan!";
@@ -514,7 +449,6 @@ ui.start.addEventListener("click", startGame);
 ui.revealWord.addEventListener("click", revealRole);
 ui.hideWord.addEventListener("click", hideRoleAndContinue);
 ui.nextClue.addEventListener("click", nextClue);
-ui.submitVote.addEventListener("click", submitVote);
 ui.nextRound.addEventListener("click", nextRound);
 ui.guessButton.addEventListener("click", submitMrWhiteGuess);
 ui.guessInput.addEventListener("keydown", (event) => {

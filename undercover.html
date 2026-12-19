@@ -13,7 +13,7 @@
       <header class="game-header">
         <p class="eyebrow">GAME SOSIAL · TEBAK KATA</p>
         <h1>UNDERCOVER</h1>
-        <p class="subtitle">Siapa yang punya kata berbeda? Kasih clue, baca gerak-gerik, lalu voting!</p>
+        <p class="subtitle">Kasih clue, diskusi langsung, lalu tandai pemain yang tersingkir!</p>
       </header>
 
       <section id="setup-screen" class="game-panel">
@@ -56,7 +56,7 @@
           <strong>Cara main</strong>
           <span>1. Buka kata secara rahasia, oper perangkat.</span>
           <span>2. Semua pemain memberi clue satu per satu.</span>
-          <span>3. Voting pemain paling mencurigakan. Warga menang jika semua penyusup tersingkir.</span>
+          <span>3. Voting langsung bersama, lalu pilih pemain yang tersingkir di layar.</span>
         </div>
       </section>
 
@@ -85,7 +85,7 @@
         <div class="section-heading">
           <span id="round-clue-tag" class="step-tag">RONDE 1</span>
           <h2>Waktunya kasih clue</h2>
-          <p>Jelaskan kata kalian dengan singkat tanpa menyebut kata aslinya.</p>
+          <p>Jelaskan kata kalian dengan singkat tanpa menyebut kata aslinya, lalu diskusi langsung.</p>
         </div>
         <div class="turn-card">
           <span class="private-label">YANG MEMBERI CLUE</span>
@@ -93,31 +93,24 @@
           <p id="clue-progress">Pemain 1 dari 5</p>
         </div>
         <div class="action-row">
-          <p class="soft-note">Sebut clue secara lisan, lalu oper perangkat ke pemain berikutnya.</p>
+          <p class="soft-note">Sebut clue secara lisan, lalu oper perangkat. Setelah clue, voting dilakukan langsung bersama.</p>
           <button id="next-clue-button" class="primary-button" type="button">Clue sudah →</button>
         </div>
       </section>
 
-      <section id="vote-screen" class="game-panel play-panel" hidden>
+      <section id="elimination-screen" class="game-panel play-panel" hidden>
         <div class="section-heading">
-          <span id="round-vote-tag" class="step-tag">RONDE 1 · VOTING</span>
-          <h2>Siapa yang mencurigakan?</h2>
-          <p>Setiap pemain memilih diam-diam. Suara tidak terlihat sampai semua selesai.</p>
+          <span id="round-elimination-tag" class="step-tag">RONDE 1 · SESI ELIMINASI</span>
+          <h2>Siapa yang tersingkir?</h2>
+          <p>Lakukan voting langsung bersama. Setelah sepakat, pilih pemain yang dieliminasi di sini.</p>
         </div>
-        <div class="turn-card vote-card">
-          <span class="private-label">GILIRAN MEMILIH</span>
-          <h3 id="voter-name">Pemain 1</h3>
-          <label for="vote-target" class="field-label">Pilih satu pemain lain</label>
-          <select id="vote-target"></select>
-          <button id="submit-vote-button" class="primary-button" type="button">Kunci Suara Rahasia</button>
-        </div>
-        <p id="vote-progress" class="privacy-note"></p>
+        <div id="elimination-list" class="elimination-list" role="group" aria-label="Pilih pemain yang dieliminasi"></div>
       </section>
 
       <section id="result-screen" class="game-panel play-panel" hidden>
         <div class="section-heading">
-          <span class="step-tag">HASIL VOTING</span>
-          <h2 id="result-title">Suara terbanyak</h2>
+          <span class="step-tag">HASIL ELIMINASI</span>
+          <h2 id="result-title">Pemain tersingkir</h2>
           <p id="result-summary"></p>
         </div>
         <div id="elimination-card" class="turn-card">
@@ -134,7 +127,6 @@
           <p id="guess-feedback" role="status"></p>
         </div>
         <div class="result-footer">
-          <div id="vote-tally" class="vote-tally"></div>
           <button id="next-round-button" class="primary-button" type="button">Lanjut ke Ronde Berikutnya →</button>
         </div>
       </section>

@@ -24,7 +24,7 @@ function updateStatus() {
   playerHealth.style.width = `${Math.max(playerHp, 0) / MAX_PLAYER_HP * 100}%`;
   monsterHealth.style.width = `${Math.max(monsterHp, 0) / MAX_MONSTER_HP * 100}%`;
 
-  if (playerHp <= 4) {
+  if (playerHp <= 20) {
     playerHealth.style.background = "#b94b43";
   } else {
     playerHealth.style.background = "#2f7a52";

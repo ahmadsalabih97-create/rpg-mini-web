@@ -1,4 +1,4 @@
-const MAX_PLAYER_HP = 10;
+const MAX_PLAYER_HP = 50;
 const MAX_MONSTER_HP = 100;
 
 let playerHp = MAX_PLAYER_HP;
